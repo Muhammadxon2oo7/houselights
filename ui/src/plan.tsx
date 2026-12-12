@@ -11,7 +11,7 @@ import { bridge, server } from './bridge';
 import { Chat, Check, Close, Open, Plus, Warn } from './icons';
 import { Dialog, ShowName, WaysBack } from './parts';
 import { hereZone } from './start';
-import { serverNow, type Desk } from './use';
+import { NO_ROVO, serverNow, type Desk } from './use';
 
 const day = (date: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 const zones = (now: string) => [...new Set([now, hereZone(), ...(Intl.supportedValuesOf?.('timeZone') ?? []), 'UTC'])].filter(Boolean);
@@ -100,7 +100,9 @@ export function Plan({ desk, show, onNew }: { desk: Desk; show: Show; onNew(): v
     if (made) setNote({ text: `${missing} work ${missing === 1 ? 'item' : 'items'} created.` });
     setBusy(false);
   };
-  const askRovo = async () => (await bridge).openRovo?.(`Where is ${show.title} tightest, and what should I change in the plan?`);
+  const askRovo = async () => {
+    if (!(await (await bridge).openRovo(`Where is ${show.title} tightest, and what should I change in the plan?`))) setNote(NO_ROVO);
+  };
 
   return (
     <div className="plan">

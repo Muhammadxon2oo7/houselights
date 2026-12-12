@@ -15,6 +15,8 @@ export interface Note {
   call?: string;
 }
 
+export const NO_ROVO: Note = { text: 'This site does not have Rovo. Everything else here works without it.', bad: true };
+
 export const lastCall = ({ changes }: Show) => `${changes.length} ${changes.at(-1)?.at} ${changes.at(-1)?.text}`;
 
 /** Server time minus this device's time. Crew phones are often minutes wrong. */

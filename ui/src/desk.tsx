@@ -10,7 +10,7 @@ import { bridge } from './bridge';
 import { Chat, Pause, Pin, Play, Undo, Warn } from './icons';
 import { Mine, StageClock } from './crew';
 import { Dialog, Tabs, useWide, WaysBack } from './parts';
-import { lastCall, saysMissed, type Desk as Shared } from './use';
+import { lastCall, NO_ROVO, saysMissed, type Desk as Shared } from './use';
 
 type View = 'desk' | 'board' | 'mine' | 'clock';
 
@@ -55,8 +55,10 @@ export function Live({ desk, show, now }: { desk: Shared; show: Show; now: Sec }
     }
   };
 
-  const askRovo = async () =>
-    (await bridge).openRovo?.(atRisk ? `${show.title}: what is running late, who needs to know, and what are the ways back?` : `${show.title}: is anything running late, and what is next on each stage?`);
+  const askRovo = async () => {
+    const asked = await (await bridge).openRovo(atRisk ? `${show.title}: what is running late, who needs to know, and what are the ways back?` : `${show.title}: is anything running late, and what is next on each stage?`);
+    if (!asked) setNote(NO_ROVO);
+  };
 
   const called = show.stages.filter((s) => !s.auto);
   const clocked = show.stages.filter((s) => s.auto);

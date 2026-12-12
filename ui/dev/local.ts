@@ -35,5 +35,5 @@ export const local: Bridge = {
     return () => ears.delete(hear);
   },
   openIssue: (key) => console.info('open', key),
-  openRovo: (prompt) => console.info('rovo', prompt),
+  openRovo: async (prompt) => (console.info('rovo', prompt), !asked.has('norovo')),
 };

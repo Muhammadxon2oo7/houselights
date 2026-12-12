@@ -10,7 +10,8 @@ export interface Bridge {
   /** Calls back when the show changed somewhere. What changed is read from the server. */
   follow(show: string, hear: () => void): () => void;
   openIssue(key: string): void;
-  openRovo?(prompt: string): void;
+  /** False when this site has no Rovo to open. */
+  openRovo(prompt: string): Promise<boolean>;
 }
 
 export class Refusal extends Error {}
@@ -35,7 +36,15 @@ async function forge(): Promise<Bridge> {
       return () => void subscription.then((s) => s.unsubscribe()).catch(() => {});
     },
     openIssue: (key) => void router.open(`/browse/${key}`),
-    openRovo: (prompt) => void rovo.open({ type: 'forge', agentName: 'Houselights', agentKey: 'houselights-agent', prompt }),
+    async openRovo(prompt) {
+      try {
+        if (!(await rovo.isEnabled())) return false;
+        await rovo.open({ type: 'forge', agentName: 'Houselights', agentKey: 'houselights-agent', prompt });
+        return true;
+      } catch {
+        return false;
+      }
+    },
   };
 }
 
