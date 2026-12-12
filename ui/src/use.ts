@@ -35,6 +35,7 @@ export function useShow() {
   const seen = useRef<Show | null>(null); // what is on screen, which can be one call ahead
 
   const calls = useRef(0); // calls on their way, whose effect is already on screen
+  const line = useRef<Promise<unknown>>(Promise.resolve()); // they leave one at a time, in the order they were made
 
   const paint = useCallback((next: Show | null) => {
     seen.current = next;
@@ -165,7 +166,9 @@ export function useShow() {
         return false;
       }
       calls.current++;
-      const told = await send({ ask: 'act', show: now.id, action });
+      const turn = line.current.then(() => send({ ask: 'act', show: now.id, action }));
+      line.current = turn;
+      const told = await turn;
       calls.current--;
       if (!calls.current) paint(sure.current);
       return told;
