@@ -60,7 +60,7 @@ test('minutes the caller has already added are counted once', () => {
 
   const now = brief(called(5), at);
   expect(now.waysBack).toEqual(asked(5, 5).waysBack);
-  expect(now.waysBack![0]!.changes.join()).toContain('20 to 15');
+  expect(now.waysBack![0]!.changes).toEqual(['Shorten Coffee break by 5 minutes, from 20 to 15']);
   expect(brief(called(0), at)).not.toHaveProperty('waysBack');
 });
 

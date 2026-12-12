@@ -45,7 +45,8 @@ export function titleOf(show: Show, o: Option): string {
 export function saysOption(show: Show, o: Option): string[] {
   const lines = o.trims.map((t) => {
     const cue = cueOf(show, t.cue);
-    return `${cue.title}: ${Math.round(t.from / 60)} to ${Math.round(t.to / 60)} minutes`;
+    const [from, to] = [Math.round(t.from / 60), Math.round(t.to / 60)];
+    return `Shorten ${cue.title} by ${minutes((from - to) * 60)}, from ${from} to ${to}`;
   });
   if (o.drop) lines.unshift(`${cueOf(show, o.drop).title} does not run`);
   return lines;
