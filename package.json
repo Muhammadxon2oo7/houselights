@@ -1,0 +1,37 @@
+{
+  "name": "houselights",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Call a live event from the Jira project that planned it.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "src/index.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc --noEmit && tsc --noEmit -p ui",
+    "build": "vite build ui",
+    "preview": "vite ui",
+    "deploy": "npm run check && npm test && npm run build && forge deploy"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/realtime": "^1.0.3",
+    "@forge/resolver": "^2.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

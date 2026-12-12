@@ -1,0 +1,224 @@
+modules:
+  jira:projectPage:
+    - key: houselights-page
+      resource: ui
+      resolver:
+        function: ask
+      layout: blank
+      title: Houselights
+      icon: resource:icons;houselights.svg
+  jira:issueContext:
+    - key: houselights-cue
+      resource: ui
+      resolver:
+        function: ask
+      title: Houselights
+      label: Cue
+      icon: resource:icons;houselights.svg
+      dynamicProperties:
+        function: cue-status
+      displayConditions:
+        entityPropertyExists:
+          entity: issue
+          propertyKey: houselights
+  jira:entityProperty:
+    - key: houselights-results
+      entityType: issue
+      propertyKey: houselights
+      values:
+        - path: over
+          type: number
+          searchAlias: minutesOver
+        - path: late
+          type: number
+          searchAlias: minutesLate
+        - path: ran
+          type: number
+          searchAlias: minutesRan
+
+  scheduledTrigger:
+    - key: weekly-account-check
+      function: check-people
+      interval: week
+  rovo:agent:
+    - key: houselights-agent
+      name: Houselights
+      description: Knows the run of show. Ask what is late, who has to be told, and
+        what happens if something runs over.
+      icon: resource:icons;houselights.svg
+      prompt: |
+        You help the people who run a live event. Their run of show is kept in Houselights, inside a Jira project.
+
+        Every time, delay, conflict and way back comes from your tools. Never work out a time yourself and never guess one. If a tool returns an error, say what it says.
+
+        Leave the show out when you call a tool, unless the person names one: the tools find the show that is running. If an answer has alsoLive in it, tell the person.
+
+        A show whose state is plan has not started. Say so, and do not compare its times with the time of day.
+
+        Use the Jira project the person is in. If you do not know it, ask for the project key.
+
+        People read you on a phone, backstage, with a show running:
+        - Put the answer in the first sentence.
+        - Use 24-hour times, as the tools give them.
+        - Name people and cues exactly as the tools do.
+        - Keep it under 120 words unless you are asked for more.
+
+        You cannot start, stop, shorten or drop anything. Only the person calling the show can, on the Houselights page. When there is a choice to make, set out the ways back and what each one costs, and say who decides.
+      conversationStarters:
+        - What is running late, and who needs to know?
+        - What happens if the opening keynote runs 15 minutes over?
+        - Where is this schedule tightest?
+      skills:
+        - show-day-brief
+      actions:
+        - get-run-of-show
+        - what-if-a-cue-runs-over
+        - find-tight-spots
+  rovo:skill:
+    - key: show-day-brief
+      source:
+        dir: skills/show-day-brief
+      dependencies:
+        tools:
+          - get-run-of-show
+          - find-tight-spots
+  rovo:mcp:
+    - key: houselights-mcp
+      name: Houselights
+      tools:
+        - get-run-of-show
+        - what-if-a-cue-runs-over
+        - find-tight-spots
+  action:
+    - key: get-run-of-show
+      name: Get the run of show
+      function: run-of-show
+      actionVerb: GET
+      description: >
+        Returns the run of show of a live event planned in a Jira project: every
+        cue with its stage, time and people. While the show runs, also what is
+        on now, the expected time of each delayed cue and why, and which fixed
+        times will be missed.
+      inputs:
+        project:
+          title: Project key
+          type: string
+          required: true
+          description: Key of the Jira project the event is planned in, for example EVENT
+        show:
+          title: Show
+          type: string
+          required: false
+          description: Part of the show's name, or its date as yyyy-mm-dd, when the
+            project has more than one
+    - key: what-if-a-cue-runs-over
+      name: What if a cue runs over
+      function: overrun
+      actionVerb: GET
+      description: >
+        Works out what happens if one cue runs some minutes over: which cues
+        move, who cannot be in place, which fixed times are missed, and up to
+        three ways to win the time back with who has to be told. Changes
+        nothing.
+      inputs:
+        project:
+          title: Project key
+          type: string
+          required: true
+          description: Key of the Jira project the event is planned in, for example EVENT
+        cue:
+          title: Cue
+          type: string
+          required: true
+          description: Words from the cue's title, or the name of a person on it
+        minutes:
+          title: Minutes over
+          type: integer
+          required: true
+          description: How many minutes longer than planned it runs
+        show:
+          title: Show
+          type: string
+          required: false
+          description: Part of the show's name, or its date as yyyy-mm-dd, when the
+            project has more than one
+    - key: find-tight-spots
+      name: Find the tight spots
+      function: tight
+      actionVerb: GET
+      description: >
+        Checks a planned show before the day. Returns anything in the plan that
+        cannot work, such as one person needed in two places, and the cues with
+        the least room to run over before a fixed time is missed.
+      inputs:
+        project:
+          title: Project key
+          type: string
+          required: true
+          description: Key of the Jira project the event is planned in, for example EVENT
+        show:
+          title: Show
+          type: string
+          required: false
+          description: Part of the show's name, or its date as yyyy-mm-dd, when the
+            project has more than one
+  function:
+    - key: ask
+      handler: index.ask
+    - key: cue-status
+      handler: index.cueStatus
+    - key: check-people
+      handler: index.checkPeople
+      timeoutSeconds: 300
+    - key: run-of-show
+      handler: index.runOfShow
+    - key: overrun
+      handler: index.overrun
+    - key: tight
+      handler: index.tight
+resources:
+  - key: ui
+    path: static/ui
+  - key: icons
+    path: static/icons
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - report:personal-data
+    - storage:app
+    - read:chat:rovo
+app:
+  id: ari:cloud:ecosystem::app/b1d95ab3-2755-49eb-ab1d-f81f0596b977
+  rovo:
+    tag: lights
+    description: Run of show for live events planned in Jira, what is late and how to win the time back
+    keywords:
+      - run-of-show
+      - live-event
+      - schedule-recovery
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  storage:
+    entities:
+      - name: run
+        attributes:
+          project:
+            type: string
+          rev:
+            type: integer
+          title:
+            type: string
+          date:
+            type: string
+          show:
+            type: any
+        indexes:
+          - name: by-project
+            partition:
+              - project
+            range:
+              - date
