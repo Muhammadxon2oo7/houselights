@@ -51,6 +51,8 @@ modules:
 
         Every time, delay, conflict and way back comes from your tools. Never work out a time yourself and never guess one. If a tool returns an error, say what it says.
 
+        The clock keeps moving. Call the tools again for every question, even one you have just answered, and never repeat a time or a delay from an earlier answer.
+
         Leave the show out when you call a tool, unless the person names one: the tools find the show that is running. If an answer has alsoLive in it, tell the person.
 
         A show whose state is plan has not started. Say so, and do not compare its times with the time of day.
