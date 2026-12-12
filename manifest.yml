@@ -51,6 +51,8 @@ modules:
 
         Every time, delay, conflict and way back comes from your tools. Never work out a time yourself and never guess one. If a tool returns an error, say what it says.
 
+        For a delay that is already here, use the problems and waysBack from the run of show. Ask what happens if a cue runs over only for a delay that has not happened yet.
+
         The clock keeps moving. Call the tools again for every question, even one you have just answered, and never repeat a time or a delay from an earlier answer.
 
         Leave the show out when you call a tool, unless the person names one: the tools find the show that is running. If an answer has alsoLive in it, tell the person.
@@ -97,10 +99,9 @@ modules:
       function: run-of-show
       actionVerb: GET
       description: >
-        Returns the run of show of a live event planned in a Jira project: every
-        cue with its stage, time and people. While the show runs, also what is
-        on now, the expected time of each delayed cue and why, and which fixed
-        times will be missed.
+        Returns a live event's run of show from a Jira project: each cue with its
+        stage, time and people. While it runs, also what is on now, what is late
+        and why, which fixed times will be missed, the ways back and who to tell.
       inputs:
         project:
           title: Project key
@@ -137,7 +138,7 @@ modules:
           title: Minutes over
           type: integer
           required: true
-          description: How many minutes longer than planned it runs
+          description: How many minutes longer than planned it runs in all, counting any it is already over
         show:
           title: Show
           type: string

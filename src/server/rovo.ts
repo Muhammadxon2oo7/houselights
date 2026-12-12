@@ -10,6 +10,15 @@ import type { Listed } from './store';
 
 const moved = (cue: Cue, p: { start: number; end: number }) => Math.abs(p.start - cue.start) >= 60 || Math.abs(p.end - cue.start - cue.length) >= 60;
 
+const waysBack = (show: Show, now: number) =>
+  recover(show, now).map((o) => ({
+    name: titleOf(show, o),
+    changes: saysOption(show, o),
+    stillMissed: o.missed.map((a) => saysAlarm(show, a)),
+    ...(o.backAt === null ? {} : { backOnPlanAt: hhmm(o.backAt) }),
+    tell: o.tell.map((id) => show.people.find((p) => p.id === id)!.name),
+  }));
+
 export function brief(show: Show, nowMs: number) {
   const running = show.phase === 'live' || show.phase === 'rehearsal';
   const over = show.phase === 'done';
@@ -22,6 +31,8 @@ export function brief(show: Show, nowMs: number) {
     state: show.phase,
     ...(now === null || over ? {} : { showClock: hhmm(now), summary: saysNow(show, day) }),
     ...(over ? { note: 'This show is finished. The times are what really happened.' } : { problems: day.alarms.map((a) => saysAlarm(show, a)) }),
+    // The same ways back as on the desk, so nobody has to ask "what if" about a delay that is already here.
+    ...(running && now !== null && day.alarms.some((a) => a.type !== 'person') ? { waysBack: waysBack(show, now) } : {}),
     cues: show.cues.map((cue) => {
       const p = day.of[cue.id]!;
       return {
@@ -75,28 +86,27 @@ export function whatIf(show: Show, words: string, over: number, nowMs: number) {
   const running = show.phase === 'live' || show.phase === 'rehearsal';
   const live = running ? projectDay(show, showTime(show, nowMs)).of[cue.id]! : null;
   if (live && (live.state === 'done' || live.state === 'dropped')) return { error: `${cue.title} is already over.` };
+  // "Over" is measured from the plan. Minutes the caller has already added are part of it, not on top of it.
+  const planned = Math.min(cue.length, lengthOf(cue));
+  const already = live ? Math.max(lengthOf(cue), live.end - live.start) - planned : 0;
+  const total = Math.max(over * 60, already);
+  const length = planned + total;
   const then = running
     ? {
         now: showTime(show, nowMs),
         // The question is what to do once it has run over, so the time cannot come out of the same cue.
-        show: { ...show, cues: show.cues.map((c) => (c.id === cue.id ? { ...c, floor: lengthOf(c) + over * 60, optional: false, live: { ...c.live, length: lengthOf(c) + over * 60 } } : c)) },
+        show: { ...show, cues: show.cues.map((c) => (c.id === cue.id ? { ...c, floor: length, optional: false, live: { ...c.live, length } } : c)) },
       }
-    : asIfRunning(show, cue.id, over * 60);
+    : asIfRunning(show, cue.id, total);
   const day = projectDay(then.show, then.now);
-  const options = recover(then.show, then.now);
   return {
-    question: `${cue.title} runs ${minutes(over * 60)} over`,
+    question: `${cue.title} runs ${minutes(total)} over`,
+    ...(already > over * 60 ? { alreadyOver: `It is already set to run ${minutes(already)} over, so this answer is for that.` } : {}),
     problems: day.alarms.map((a) => saysAlarm(show, a)),
     laterCues: day.cues
       .filter((c) => c.late >= 60 && (c.state === 'next' || c.state === 'later'))
       .map((c) => `${show.cues.find((x) => x.id === c.id)!.title}: ${hhmm(c.start)} instead of ${hhmm(c.start - c.late)}. ${saysWhy(show, c)}`),
-    waysBack: options.map((o) => ({
-      name: titleOf(show, o),
-      changes: saysOption(show, o),
-      stillMissed: o.missed.map((a) => saysAlarm(show, a)),
-      ...(o.backAt === null ? {} : { backOnPlanAt: hhmm(o.backAt) }),
-      tell: o.tell.map((id) => show.people.find((p) => p.id === id)!.name),
-    })),
+    waysBack: waysBack(then.show, then.now),
     ...(day.alarms.length ? {} : { answer: 'Nothing that is fixed would be late.' }),
     note: 'Only the person calling the show can take one of these, on the show page.',
   };
