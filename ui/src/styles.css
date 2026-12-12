@@ -224,7 +224,7 @@ input[type='range'] { width: 100%; margin: 10px 0 8px; accent-color: var(--stron
 .thread-name { position: absolute; top: 0; left: 0; z-index: 4; padding: 2px 8px; border-radius: 10px; background: var(--late); color: var(--page); font-size: 12px; font-weight: 600; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 
 .cue {
-  position: absolute; top: 0; container-type: size; border-radius: 9px; background: var(--raised); cursor: default;
+  position: absolute; top: 0; container-type: size; overflow: clip; border-radius: 9px; background: var(--raised); cursor: default;
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow); user-select: none; -webkit-user-select: none;
   transition: background-color 220ms ease, box-shadow 160ms ease, color 220ms ease;
 }
@@ -257,7 +257,7 @@ input[type='range'] { width: 100%; margin: 10px 0 8px; accent-color: var(--stron
 .cue.selected { box-shadow: inset 0 0 0 2px var(--look), var(--shadow); }
 .cue.touched { background: color-mix(in srgb, var(--look) 16%, var(--raised)); box-shadow: inset 0 0 0 2px var(--look); }
 .cue.held { z-index: 3; box-shadow: inset 0 0 0 1px var(--line), var(--lift); cursor: grabbing; }
-.edge { position: absolute; left: 0; right: 0; bottom: -3px; height: 9px; cursor: ns-resize; }
+.edge { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; }
 @media (hover: hover) {
   .cue[aria-pressed]:hover:not(.selected, .touched, .held) { box-shadow: inset 0 0 0 1px var(--edge), var(--shadow); }
 }

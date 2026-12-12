@@ -327,7 +327,7 @@ export function Board({ show, day, now, scale, work = {}, selected, onSelect, to
               if (p.state === 'dropped') return null;
               const late = p.late >= 60;
               const open = work[cue.id]?.open.length ?? 0;
-              const length = Math.round((grip === cue.id ? cue.length : lengthOf(cue)) / 60);
+              const length = Math.round((grip === cue.id ? cue.length : p.state === 'done' ? p.end - p.start : lengthOf(cue)) / 60);
               const where = cue.stages.map((id) => show.stages.find((x) => x.id === id)?.name).join(', ');
               const why = saysWhy(show, p);
               const classes = ['cue', `is-${p.state}`, isBreak(cue.kind) ? 'quiet' : '', cue.stages.every((x) => show.stages.find((y) => y.id === x)?.auto) ? 'clocked' : '', late ? 'is-late' : '', p.state === 'on' && now !== null && now > p.start + lengthOf(cue) ? 'over' : '', touched?.has(cue.id) ? 'touched' : '', selected === cue.id ? 'selected' : '', grip === cue.id ? 'held' : ''];
